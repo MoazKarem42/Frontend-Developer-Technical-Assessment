@@ -240,13 +240,6 @@ type LiveEvent =
 ├── e2e/
 │   ├── auth-and-cancel.spec.ts
 │   └── viewer-and-live-ops.spec.ts
-├── docs/
-│   ├── architecture.md
-│   ├── assessment-requirements.md
-│   ├── final-audit-report.md
-│   ├── implementation-plan.md
-│   ├── security-notes.md
-│   └── testing-report.md
 └── src/
     ├── middleware.ts                         # Edge cookie-shape guard for / and /dashboard/:path*
     ├── app/
@@ -334,7 +327,7 @@ type LiveEvent =
 - Server-internal `expireSessionForTest(sessionId)` helper used strictly by Jest.
 
 ### 9.3 Production Session Cookies, CSRF Protection, and Backend Authorization
-Before deploying to production, apply these hardening measures (full details in [docs/security-notes.md](docs/security-notes.md)):
+Before deploying to production, apply these hardening measures:
 - **Session Cookies:** Rename cookie with the `__Host-` prefix (`__Host-ops_session`), require `Secure` (HTTPS only), `HttpOnly`, `Path=/`, omit `Domain`, and enforce `SameSite=Lax` or `SameSite=Strict`.
 - **CSRF Protection:** Validate `Origin` and `Sec-Fetch-Site` headers on all state-changing requests (`POST`/`PUT`/`PATCH`/`DELETE`) and enforce a cryptographically bound CSRF token (synchronizer or double-submit cookie) verified via `timingSafeEqual`.
 - **Backend Session Store & Rotation:** Replace `globalThis.__opsStore.sessions` with Redis or a database supporting idle/absolute TTLs, session ID rotation on auth/privilege changes, periodic pruning, and pub/sub revocation across instances.
@@ -352,7 +345,6 @@ Before deploying to production, apply these hardening measures (full details in 
 3. **Auth / protected route / expired session & RBAC:** `auth-ui.test.tsx` (form validation, `SESSION_EXPIRED` global redirect, `resolveNextPath` open-redirect defenses) + `api-routes.test.ts` (cookie flags, stale cookie cleanup on `401`, logout revocation, middleware redirect) + `e2e/viewer-and-live-ops.spec.ts` (Viewer UI + direct `403` API rejection).
 4. **Live event reconciliation (duplicates, outdated, staleness, reconnect resync):** `event-reconciler.test.ts` (FIFO duplicate rejection, `(sequence, timestamp)` watermarking, staleness helpers) + `use-live-sync.test.tsx` (cache patching, debounced invalidation, `lastLocationAt` preservation, reconnect resync + 404 detail isolation) + `e2e/viewer-and-live-ops.spec.ts`.
 
-### Post-Cleanup Quality Gate Results
 ### Post-Cleanup Quality Gate Results
 
 Verified against a clean `.next` build and fresh production server on port `3000` (`PORT_3000_CLEAN_BEFORE_BUILD` / `PORT_3000_CLEAN_AFTER_E2E`):
